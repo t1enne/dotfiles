@@ -19,6 +19,9 @@ import type {
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 
+export type Level = (typeof LEVELS)[number];
+export type Difficulty = 1 | 2 | 3 | 4 | 5;
+
 export const CONFIG = {
   enabled: true,
   judgeProvider: "openrouter",
@@ -27,19 +30,19 @@ export const CONFIG = {
   fallbackTier: 3 as Difficulty,
   confidenceFloor: 0.5,
   /** Thinking-level floors per agent: raise the mapped level if below. Model choice from the map stands. */
-  floors: { reviewer: "max", worker: "low" } as Record<string, Level>,
+  floors: {} as Record<string, Level>,
   timeoutMs: 15_000,
   cacheMax: 64,
   concurrency: 4,
 };
 
 /** Difficulty (1-5) -> launch tier. Provider-qualified ids from settings.json enabledModels, `:level` suffix. */
-export const TIERS: Record<1 | 2 | 3 | 4 | 5, string> = {
-  1: "opencode-go/deepseek-v4.1-flash:off", // trivial mechanical: echo, list, rename
+export const TIERS: Record<Difficulty, string> = {
+  1: "opencode-go/deepseek-v4.1-flash:low", // trivial mechanical: echo, list, rename
   2: "opencode-go/deepseek-v4.1-flash:low", // bounded recon, small well-specified edits
-  3: "opencode-go/glm-5.3-flash:medium", // routine multi-file work, standard review/refactor
-  4: "opencode-go/glm-5.3:high", // design, cross-cutting, hard debugging, security
-  5: "opencode-go/glm-5.3:max", // deep research/redesign with explicit completion criteria
+  3: "opencode-go/deepseek-v4.1-flash:low", // routine multi-file work, standard review/refactor
+  4: "opencode-go/deepseek-v4.1-flash:high", // design, cross-cutting, hard debugging, security
+  5: "opencode-go/deepseek-v4.1-flash:xhigh", // deep research/redesign with explicit completion criteria
 };
 
 export const LEVELS = [
@@ -51,8 +54,6 @@ export const LEVELS = [
   "xhigh",
   "max",
 ] as const;
-export type Level = (typeof LEVELS)[number];
-export type Difficulty = 1 | 2 | 3 | 4 | 5;
 
 /** Score-question criteria, lowest difficulty first; the answer's `score` indexes this list (0-4). */
 export const SCORE_CRITERIA = [
