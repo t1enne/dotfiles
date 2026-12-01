@@ -23,6 +23,7 @@ bspc config pointer_follows_focus true
 bspc config focus_follows_pointer true
 
 bspc rule -a Galculator state=floating follow=on
+bspc rule -a Matplotlib state=floating follow=on
 bspc rule -a Chromium desktop='^1'
 bspc rule -a firefox desktop='^1'
 bspc rule -a Dunst state=floating
@@ -41,9 +42,8 @@ ksuperkey -e 'Super_R=Alt_L|F1' &
 
 # Autostart Scripts:
 # Keybinds
-pgrep -x sxhkd >/dev/null || sxhkd &
-killall -9 sxhkd ksuperkey
-sxhkd &
+killall -9 sxhkd 
+pgrep -x sxhkd >/dev/null || sxhkd -t 50 &
 
 # Bar
 pgrep -x xfce4-panel >/dev/null || xfce4-panel -d &
@@ -57,11 +57,11 @@ nm-applet --indicator &
 # Cursor
 xsetroot -cursor_name left_ptr &
 # Picom
-killall -9 picom
-picom &
+# killall -9 picom
+# picom &
 # Dunst
-killall -9 dunst
-dunst &
+# killall -9 dunst
+# dunst &
 # Kbd layouts
 setxkbmap -option grp:alt_shift_toggle us,it
 BG_IMG="$HOME/Pictures/wallpapers/qwlacjbvlmo91.png"

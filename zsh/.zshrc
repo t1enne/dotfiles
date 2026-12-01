@@ -8,7 +8,7 @@ zstyle ':omz:update' mode disabled
 
 # Theme and oh-my-zsh
 # habamax: custom theme recolored to match the nvim colorscheme (~/.oh-my-zsh/custom/themes/habamax.zsh-theme)
-ZSH_THEME="habamax"
+ZSH_THEME="gozilla"
 ENABLE_CORRECTION="false"
 VI_MODE_RESET_PROMPT_ON_MODE_CHANGE=true
 VI_MODE_SET_CURSOR=true
@@ -27,7 +27,7 @@ alias update="sudo apt update"
 alias lg="lazygit"
 alias 3n="nnn -aeA"
 alias findf="find . -type f -name "
-alias py="python3.8"
+alias py="python3.11"
 
 # Jira
 alias jirah="cat ~/.oh-my-zsh/plugins/jira/README.md"
