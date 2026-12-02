@@ -8,7 +8,7 @@
     "+codemode"
   ],
   "tuiMode": "fullscreen",
-  "hideThinkingBlock": true,
+  "hideThinkingBlock": false,
   "quietStartup": true,
   "packages": [
     "npm:context-mode",
