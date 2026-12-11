@@ -7,8 +7,8 @@
  * provider-qualified `provider/id:level` entry from TIERS — into the child's
  * model field. Tier rows are validated once per process against the model
  * catalog: unsupported levels clamp to the nearest supported level (prefer
- * higher) and unknown models drop with a console.error, falling through to the
- * next tier. Scripted and `workflow: "parallel"` paths are out of scope.
+ * higher) and unknown models drop with a UI notification, falling through to
+ * the next tier. Scripted and `workflow: "parallel"` paths are out of scope.
  *
  * Fails open: any error leaves the tool input untouched and never blocks.
  * Kill switch: `PI_JEV_DISABLE=1`.
@@ -18,6 +18,15 @@ import type {
 	ExtensionAPI,
 	ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
+
+/** Pi toast, not stdout (stdout corrupts print/JSON mode). Silent without UI. */
+function notify(
+	ctx: ExtensionContext,
+	msg: string,
+	type: "info" | "warning" | "error" = "info",
+): void {
+	if (ctx.hasUI) ctx.ui.notify(`[jev] ${msg}`, type);
+}
 
 export type Level = (typeof LEVELS)[number];
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
@@ -148,7 +157,7 @@ function loadTiers(ctx: ExtensionContext): ReadonlyMap<Difficulty, Entry> {
 	for (const d of [1, 2, 3, 4, 5] as const) {
 		const entry = parseTier(TIERS[d]);
 		if (entry === null) {
-			console.error(`[jev] tier ${d}: malformed row "${TIERS[d]}", dropping`);
+			notify(ctx, `tier ${d}: malformed row "${TIERS[d]}", dropping`, "error");
 			continue;
 		}
 		if (!canValidate) {
@@ -161,29 +170,37 @@ function loadTiers(ctx: ExtensionContext): ReadonlyMap<Difficulty, Entry> {
 			entry.id,
 		);
 		if (m === undefined) {
-			console.error(
-				`[jev] tier ${d}: ${entry.provider}/${entry.id} not in catalog, dropping (fall through to next tier)`,
+			notify(
+				ctx,
+				`tier ${d}: ${entry.provider}/${entry.id} not in catalog, dropping (fall through to next tier)`,
+				"error",
 			);
 			continue;
 		}
 		const clamped = clampToCatalog(entry.level, m);
 		if (clamped === null) {
-			console.error(
-				`[jev] tier ${d}: ${entry.provider}/${entry.id} exposes no thinking levels, dropping`,
+			notify(
+				ctx,
+				`tier ${d}: ${entry.provider}/${entry.id} exposes no thinking levels, dropping`,
+				"error",
 			);
 			continue;
 		}
 		if (clamped !== entry.level) {
-			console.log(
-				`[jev] tier ${d}: ${entry.provider}/${entry.id} level ${entry.level} unsupported, clamped to ${clamped}`,
+			notify(
+				ctx,
+				`tier ${d}: ${entry.provider}/${entry.id} level ${entry.level} unsupported, clamped to ${clamped}`,
+				"warning",
 			);
 		}
 		table.set(d, { ...entry, level: clamped });
 	}
 	if (table.size === 0) {
 		// Catalog rejected every row: keep the raw fallback tier so decisions and floors still work.
-		console.error(
-			`[jev] no valid tier rows; using unvalidated ${TIERS[CONFIG.fallbackTier]}`,
+		notify(
+			ctx,
+			`no valid tier rows; using unvalidated ${TIERS[CONFIG.fallbackTier]}`,
+			"error",
 		);
 		const raw = parseTier(TIERS[CONFIG.fallbackTier]);
 		if (raw !== null) table.set(CONFIG.fallbackTier, raw);
@@ -362,7 +379,7 @@ export default function(pi: ExtensionAPI) {
 			if ("workflow" in input) {
 				// Parallel has no per-child model mechanism; scripts are out of scope.
 				if (input.workflow === "parallel")
-					console.log("[jev] parallel: skip (no per-child model mechanism)");
+					notify(ctx, "parallel: skip (no per-child model mechanism)", "warning");
 				return;
 			}
 			const kid = kidOf(input);
@@ -374,7 +391,7 @@ export default function(pi: ExtensionAPI) {
 			if (outcome === undefined) return;
 			const model = `${outcome.entry.provider}/${outcome.entry.id}:${outcome.entry.level}`;
 			kid.holder.model = model;
-			console.log(`[jev] ${kid.agent} -> ${model} (${outcome.why})`);
+			notify(ctx, `${kid.agent} -> ${model} (${outcome.why})`);
 		} catch {
 			// Router's own error: leave the delegation exactly as the caller wrote it.
 		}
