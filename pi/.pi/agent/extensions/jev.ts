@@ -38,11 +38,11 @@ export const CONFIG = {
 
 /** Difficulty (1-5) -> launch tier. Provider-qualified ids from settings.json enabledModels, `:level` suffix. */
 export const TIERS: Record<Difficulty, string> = {
-  1: "opencode-go/deepseek-v4.1-flash:low", // trivial mechanical: echo, list, rename
-  2: "opencode-go/deepseek-v4.1-flash:low", // bounded recon, small well-specified edits
-  3: "opencode-go/deepseek-v4.1-flash:low", // routine multi-file work, standard review/refactor
-  4: "opencode-go/deepseek-v4.1-flash:high", // design, cross-cutting, hard debugging, security
-  5: "opencode-go/deepseek-v4.1-flash:xhigh", // deep research/redesign with explicit completion criteria
+  1: "opencode-go/muse-ember-1.1-free:low", // trivial mechanical: echo, list, rename
+  2: "opencode-go/muse-ember-1.1-free:low", // bounded recon, small well-specified edits
+  3: "opencode-go/muse-ember-1.1-free:medium", // routine multi-file work, standard review/refactor
+  4: "opencode-go/muse-ember-1.1-free:high", // design, cross-cutting, hard debugging, security
+  5: "opencode-go/muse-ember-1.1-free:xhigh", // deep research/redesign with explicit completion criteria
 };
 
 export const LEVELS = [

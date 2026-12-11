@@ -1,7 +1,8 @@
 {
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.9.0",
   "defaultProvider": "opencode-go",
-  "defaultModel": "deepseek-v4.1-flash",
+  "_defaultModel": "deepseek-v4.1-flash",
+  "defaultModel": "muse-ember-1.1-free",
   "defaultThinkingLevel": "high",
   "defaultTools": [
     "+codemode"
@@ -22,12 +23,12 @@
     "opencode-go/glm-5.3-flash"
   ],
   "enabledModels": [
-    "opencode-go/deepseek-v4.1-flash"
+    "opencode-go/muse-ember-1.1-free"
   ],
   "theme": "dark",
   "subagents": {
     "defaultProvider": "opencode-go",
-    "defaultModel": "deepseek-v4.1-flash",
+    "defaultModel": "muse-ember-1.1-free",
     "agentOverrides": {
       "worker": {
         "thinking": "low"
@@ -38,6 +39,6 @@
     }
   },
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.78.0"
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0"
   }
 }
