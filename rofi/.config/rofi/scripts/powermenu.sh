@@ -36,6 +36,13 @@ run_rofi() {
 	echo -e "$lock\n$logout\n$reboot\n$shutdown" | rofi_cmd
 }
 
+# Hyprland identifies itself as "hyprland" on some sessions and "Hyprland" on
+# others (this box reports the lowercase form), so match either variable
+# case-insensitively. Every other branch keeps its exact DESKTOP_SESSION test.
+is_hyprland() {
+	printf '%s %s' "${DESKTOP_SESSION:-}" "${XDG_CURRENT_DESKTOP:-}" | grep -qi 'hyprland'
+}
+
 # Execute Command
 run_cmd() {
 	selected="$(confirm_exit)"
@@ -49,9 +56,15 @@ run_cmd() {
 		# 	amixer set Master mute
 		# 	systemctl suspend
 		elif [[ $1 == '--lock' ]]; then
-			dm-tool lock
+			if is_hyprland; then
+				hyprlock
+			else
+				dm-tool lock
+			fi
 		elif [[ $1 == '--logout' ]]; then
-			if [[ "$DESKTOP_SESSION" == 'openbox' ]]; then
+			if is_hyprland; then
+				hyprctl dispatch exit
+			elif [[ "$DESKTOP_SESSION" == 'openbox' ]]; then
 				openbox --exit
 			elif [[ "$DESKTOP_SESSION" == 'bspwm' ]]; then
 				bspc quit

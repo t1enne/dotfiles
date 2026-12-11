@@ -1,6 +1,10 @@
+/* Modernized slate: opaque, square, 2px accent border matching Hyprland
+   (palette.lua: bg #22252C, surface #2E343F, fg/accent #BBC3C8,
+    muted #757B83). Font inherited from config.rasi — not set here. */
+
 * {
-  background-color: transparent;
-  border-color: #2e343f;
+  background-color: #22252C;
+  border-color: #2E343F;
   text-color: #BBC3C8;
   spacing: 0;
   width: 600px;
@@ -8,52 +12,80 @@
 }
 
 window {
-  transparency: "real";
-  blur: 15;
-  background-color: #22252C80;
+  transparency: "none";
+  background-color: #22252C;
+  border: 2px;
+  border-color: #BBC3C8;
+  border-radius: 0px;
+  padding: 8px;
 }
 
 inputbar {
   border: 0 0 1px 0;
-  border-color: inherit;
+  border-color: #2E343F;
+  background-color: #22252C;
+  padding: 0 0 6px 0;
+  margin: 0 0 6px 0;
   children: [prompt,entry];
 }
 
 prompt {
-  padding: 12px;
-  border: 0 1px 0 0;
-  border-color: inherit;
+  padding: 6px 8px 6px 0;
+  background-color: #22252C;
+  text-color: #BBC3C8;
   font-weight: bold;
-  background-color: black;
 }
 
 textbox {
   border: 0 0 1px 0;
-  border-color: inherit;
-  padding: 8px 12px;
+  border-color: #2E343F;
+  background-color: #22252C;
+  text-color: #757B83;
+  padding: 4px 8px;
 }
 
 entry {
-  padding: 12px;
+  padding: 6px 0;
+  background-color: #22252C;
+  text-color: #BBC3C8;
+  placeholder-color: #757B83;
 }
 
 listview {
-  enabled:                     true;
-  columns:                     1;
+  enabled: true;
+  columns: 1;
+  spacing: 1px;
+  background-color: #22252C;
 }
 
 element {
-  padding: 8px;
-  margin: 5px;
-  text-color: #000;
+  padding: 4px 8px;
+  margin: 0;
+  background-color: #22252C;
+  text-color: #BBC3C8;
+  border-radius: 0px;
 }
 
-element selected {
-  background-color: #000;
+element selected.normal,
+element selected.urgent,
+element selected.active {
+  background-color: #2E343F;
+  text-color: #BBC3C8;
   font-weight: bold;
-  /* border-radius: 5px; */
+  border-radius: 0px;
+}
+
+element-icon,
+element-text {
+  background-color: transparent;
 }
 
 element-icon {
-  margin: 0 10px 0 0;
+  margin: 0 8px 0 0;
+}
+
+scrollbar {
+  background-color: #22252C;
+  handle-color: #757B83;
+  handle-width: 6px;
 }
