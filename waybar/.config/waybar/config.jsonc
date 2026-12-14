@@ -1,0 +1,148 @@
+// Top bar in waybar. Palette is the static @define-color block in style.css
+// (mirrors hypr/lib/palette.lua); this file only carries structure.
+//
+// Module set is deliberately small: Omarchy's bar is a Quickshell process with
+// ~20 click-through panels, and waybar has no equivalent IPC, so the panels
+// become ordinary CLI tools (pavucontrol, nm-connection-editor, hyprlock).
+{
+	"layer": "top",
+	"position": "top",
+	"height": 32,
+	"spacing": 8,
+	"margin-top": 8,
+	"margin-left": 16,
+	"margin-right": 16,
+	"modules-left": [
+		"hyprland/workspaces",
+		"hyprland/window",
+		"mpris"
+	],
+	"modules-center": [
+		"clock"
+	],
+	"modules-right": [
+		"tray",
+		"bluetooth",
+		"idle_inhibitor",
+		"network",
+		"cpu",
+		"memory",
+		"disk",
+		"wireplumber",
+		"battery",
+		"custom/power"
+	],
+	"hyprland/workspaces": {
+		"format": "{name}",
+		"on-click": "activate",
+		"all-outputs": true
+	},
+	"hyprland/window": {
+		"format": "{title}",
+		"max-length": 60,
+		"separate-outputs": true
+	},
+	"clock": {
+		"format": "{:%H:%M}",
+		"tooltip-format": "{:%a %d %b %Y}"
+	},
+	// bluetoothctl + bluetooth.service present; no BT adapter/GUI on
+	// this box (blueman-manager absent), so no on-click. Waybar 0.12 hides
+	// this module entirely when BlueZ has no controller — it appears
+	// automatically if an adapter is ever attached.
+	"bluetooth": {
+		"format": "{icon}",
+		"format-on": "󰂯",
+		"format-connected": "󰂯",
+		"format-off": "󰂲",
+		"format-disabled": "󰂲",
+		"tooltip-format-on": "Bluetooth on",
+		"tooltip-format-connected": "{device_alias} ({device_battery_percentage}%)",
+		"tooltip-format-off": "Bluetooth off",
+		"tooltip-format-disabled": "Bluetooth disabled (no adapter/service)"
+	},
+	"idle_inhibitor": {
+		"start-activated": true,
+		"format": "{icon}",
+		"format-icons": {
+			"activated": "",
+			"deactivated": ""
+		},
+		"tooltip-format-activated": "Idle inhibitor active — click to disable",
+		"tooltip-format-deactivated": "Idle inhibitor off — click to activate"
+	},
+	"cpu": {
+		"format": "󰻠 {usage}%",
+		"interval": 2,
+		"tooltip-format": "CPU {usage}%\nAvg {avg_frequency}MHz / Max {max_frequency}MHz"
+	},
+	"memory": {
+		"format": "󰍛 {percentage}%",
+		"interval": 5,
+		"tooltip-format": "RAM {used:.1f}GiB / {total:.1f}GiB ({percentage}%)"
+	},
+	"disk": {
+		"path": "/",
+		"format": "󰋊 {free}",
+		"interval": 30,
+		"tooltip-format": "{used} used / {total} ({percentage_used}%)\nFree {free}"
+	},
+	// playerctl present; module is empty when no player is running.
+	"mpris": {
+		"format": "{status_icon} {title}",
+		"format-paused": "{status_icon} {title}",
+		"max-length": 30,
+		"on-click": "playerctl play-pause",
+		"on-click-right": "playerctl next"
+	},
+	"network": {
+		"format-wifi": "󰤨 {essid}",
+		"format-ethernet": "󰈀",
+		"format-disconnected": "󰤮",
+		"tooltip-format-wifi": "{essid} ({signalStrength}%)",
+		"on-click": "nm-connection-editor"
+	},
+	// wireplumber, not pulseaudio: libpulse's reconnect loop against an absent
+	// server leaked one /memfd:pulseaudio per attempt (36k fds in 10s), so the
+	// module turned a dead audio daemon into EMFILE + SIGABRT for the whole bar.
+	// This module talks to the PipeWire core via libwireplumber and reports the
+	// failure as an empty module instead of taking the process down with it.
+	"wireplumber": {
+		"format": "{icon} {volume}%",
+		"format-muted": "󰖁",
+		"format-icons": {
+			"default": [
+				"󰕿",
+				"󰖀",
+				"󰕾"
+			]
+		},
+		"max-volume": 100,
+		"on-click": "pavucontrol"
+	},
+	"battery": {
+		"format": "{icon} {capacity}%",
+		"format-icons": [
+			"󰁺",
+			"󰁻",
+			"󰁽",
+			"󰁿",
+			"󰂀",
+			"󰂂",
+			"󰁹"
+		],
+		"states": {
+			"warning": 20,
+			"critical": 10
+		}
+	},
+	"tray": {
+		"icon-size": 16,
+		"spacing": 10
+	},
+	"custom/power": {
+		"format": "⏻",
+		"tooltip": false,
+		"on-click": "hyprlock"
+	}
+}

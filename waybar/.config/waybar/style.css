@@ -1,0 +1,166 @@
+/* Single-block floating bar (Waybar 0.12-compatible GTK CSS only).
+ * Uniform grey tone: one font size (13px, the previous dominant size),
+ * one foreground (@fg) for all module text/icons, grey rectangular
+ * highlights only. No accent colours anywhere.
+ * The window itself is the one surface — a dark, near-opaque rounded
+ * block (alpha 0.92) so grey text stays readable over light wallpapers.
+ * Modules are transparent inside it; selected-workspace / hover /
+ * idle-inhibitor highlights are square (border-radius 0), not pills. */
+
+@define-color base #1e1e2e;
+@define-color mantle #181825;
+@define-color fg #a6adc8;
+@define-color highlight #585b70;
+
+* {
+  font-family: "JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font",
+    "Iosevka Nerd Font", monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: @fg;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+}
+
+window#waybar {
+  background: alpha(@base, 0.92);
+  color: @fg;
+  border: 1px solid alpha(@fg, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px alpha(@mantle, 0.45);
+}
+
+window#waybar.hidden {
+  opacity: 0.2;
+}
+
+/* Workspaces (left cluster inside the block). */
+#workspaces {
+  padding: 2px 4px;
+  margin-left: 6px;
+}
+
+#workspaces button {
+  padding: 0 9px;
+  margin: 0 1px;
+  color: @fg;
+  background: transparent;
+  border-radius: 0;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+#workspaces button.active {
+  color: @fg;
+  background: alpha(@highlight, 0.55);
+  border-radius: 0;
+  font-weight: 700;
+}
+
+#workspaces button:hover {
+  color: @fg;
+  background: alpha(@fg, 0.12);
+  border-radius: 0;
+}
+
+#workspaces button.urgent {
+  color: @fg;
+  background: alpha(@highlight, 0.85);
+  border-radius: 0;
+  border-bottom: 2px solid @fg;
+  font-weight: 700;
+}
+
+/* Active window title (left, plain text). */
+#window {
+  color: @fg;
+  padding-left: 6px;
+}
+
+window#waybar.empty #window {
+  background: transparent;
+  border: none;
+}
+
+/* Centre clock (plain text inside the block). */
+#clock {
+  color: @fg;
+  letter-spacing: 1px;
+  padding: 0 12px;
+}
+
+/* Right status modules: transparent, separated by the global spacing. */
+#tray,
+#bluetooth,
+#idle_inhibitor,
+#network,
+#cpu,
+#memory,
+#disk,
+#mpris,
+#wireplumber,
+#battery,
+#custom-power {
+  padding: 0 4px;
+  color: @fg;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Empty tray collapses to nothing visible: minimal padding. */
+#tray {
+  -gtk-icon-effect: dim;
+  padding: 0 2px;
+}
+
+/* Semantic states stay the uniform grey foreground (no colour tints);
+ * warning/critical remain distinguishable by weight alone. */
+#network.disconnected,
+#wireplumber.muted,
+#bluetooth.disabled,
+#bluetooth.off,
+#mpris.paused {
+  color: @fg;
+}
+
+#battery.warning,
+#battery.critical {
+  color: @fg;
+  font-weight: 700;
+}
+
+#idle_inhibitor.activated {
+  color: @fg;
+  background: alpha(@highlight, 0.55);
+  border-radius: 0;
+  font-weight: 700;
+}
+
+#custom-power {
+  color: @fg;
+  padding-right: 12px;
+}
+
+#custom-power:hover {
+  color: @fg;
+  background: alpha(@highlight, 0.55);
+  border-radius: 0;
+}
+
+/* Tooltips: opaque, rounded slightly less than the bar block. */
+tooltip {
+  background: alpha(@mantle, 0.95);
+  border: 1px solid alpha(@fg, 0.18);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px alpha(@mantle, 0.5);
+}
+
+tooltip label {
+  color: @fg;
+  font-size: 13px;
+  padding: 2px 4px;
+}
