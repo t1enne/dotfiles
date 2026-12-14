@@ -107,3 +107,15 @@ The **verdict is the final, post-gate call** — the single word you print is th
 - **Edge journal**: what repeated. Which setups win, which regimes made money, which stops were right. This is what "multi-year" buys — and only if you keep the books straight.
 
 Fold the journals together quarterly: cut what lost, size what edged, drop what never repeated. A rule that stops working isn't a bad few weeks; it's dead data.
+
+## 9. Trade Review (when spawned to review a backtest run)
+
+Post-run review stress-tests the **idea**, not the run's bookkeeping — and never relabels a trade after the fact (§7 unchanged: TRADE / SCALE / PASS verdicts stand as made).
+
+- **Gate (one line):** rules faithful? lookahead/off-by-one? arm/entry/exit as stated? Counts only; FAIL → name it and stop short.
+- **Capture:** hold vs the episode the entry presupposes — flag trades closed in a bar or two when the setup targets a longer-lived regime; MFE/MAE vs realized, giveback, uncaptured continuation after flip/stop exits; exits too tight or whipsawed out; a raw noisy trigger arming marginal entries.
+- **DD:** worst trades/periods, concentration by symbol/direction/exit reason, correlated bleed; the gate/sizing/bracket change that cuts DD with least edge damage.
+- **Fragility:** regime the idea secretly depends on, the one assumption that kills it, stale setups, setups armed but never taken or taken late.
+- **Proposals (mandatory, max ~5, ranked):** change → mechanism → minimal param cost → test next (`bt run`/`sweep`/`split`) → expected capture/DD effect. Prefer minimum-param fixes (§6 in spirit: discretion today, candidate rule tomorrow). Mechanical fixes go in the gate only.
+
+Output: gate line, capture/DD numbers, fragility note, ranked proposals, final line `IDEA: SOUND|REFINE|DEAD`.

@@ -2,8 +2,8 @@
 	"radiusIntroShown": true,
 	"lastChangelogVersion": "1.9.1",
 	"defaultProvider": "opencode-go",
-	"_defaultModel": "deepseek-v4.1-flash",
-	"defaultModel": "muse-ember-1.1-free",
+	"defaultModel": "deepseek-v4.1-flash",
+	"_defaultModel": "muse-ember-1.1-free",
 	"defaultThinkingLevel": "high",
 	"defaultTools": [
 		"+codemode"
@@ -24,12 +24,13 @@
 		"opencode-go/glm-5.3-flash"
 	],
 	"enabledModels": [
+		"opencode-go/deepseek-v4.1-flash",
 		"opencode-go/muse-ember-1.1-free"
 	],
 	"theme": "dark",
 	"subagents": {
 		"defaultProvider": "opencode-go",
-		"defaultModel": "muse-ember-1.1-free",
+		"defaultModel": "deepseek-v4.1-flash",
 		"agentOverrides": {
 			"worker": {
 				"thinking": "low"

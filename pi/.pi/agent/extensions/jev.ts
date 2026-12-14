@@ -45,13 +45,16 @@ export const CONFIG = {
 	concurrency: 4,
 };
 
+const BASE_PROVIDER = "opencode-go"
+const BASE_MODEL = "deepseek-v4.1-flash"
+
 /** Difficulty (1-5) -> launch tier. Provider-qualified ids from settings.json enabledModels, `:level` suffix. */
 export const TIERS: Record<Difficulty, string> = {
-  1: "opencode-go/muse-ember-1.1-free:low", // trivial mechanical: echo, list, rename
-  2: "opencode-go/muse-ember-1.1-free:low", // bounded recon, small well-specified edits
-  3: "opencode-go/muse-ember-1.1-free:medium", // routine multi-file work, standard review/refactor
-  4: "opencode-go/muse-ember-1.1-free:high", // design, cross-cutting, hard debugging, security
-  5: "opencode-go/muse-ember-1.1-free:xhigh", // deep research/redesign with explicit completion criteria
+	1: `${BASE_PROVIDER}/${BASE_MODEL}:low`, // trivial mechanical: echo, list, rename
+	2: `${BASE_PROVIDER}/${BASE_MODEL}:low`, // bounded recon, small well-specified edits
+	3: `${BASE_PROVIDER}/${BASE_MODEL}:medium`, // routine multi-file work, standard review/refactor
+	4: `${BASE_PROVIDER}/${BASE_MODEL}:high`, // design, cross-cutting, hard debugging, security
+	5: `${BASE_PROVIDER}/${BASE_MODEL}:xhigh`, // deep research/redesign with explicit completion criteria
 };
 
 export const LEVELS = [
