@@ -228,18 +228,48 @@ vim.keymap.set('n', '<leader>fl', ':lua require("telescope.builtin").find_files 
 -- See `:help nvim-treesitter`
 -- Defer Treesitter setup after first render to improve startup time of 'nvim {filename}'
 vim.defer_fn(function()
-  -- Install parsers (async). Add languages here as needed.
+  -- Install parsers (async, non-blocking): curated popular set. Already-installed
+  -- parsers are skipped, so this is a no-op on later starts. Add/remove as needed.
   require('nvim-treesitter').install {
-    'go',
-    'lua',
-    'python',
-    'rust',
-    'tsx',
-    'javascript',
-    'typescript',
-    'vimdoc',
-    'vim',
     'bash',
+    'c',
+    'clojure',
+    'cmake',
+    'css',
+    'diff',
+    'dockerfile',
+    'elixir',
+    'fennel',
+    'git_config',
+    'gitcommit',
+    'gitignore',
+    'go',
+    'groovy',
+    'html',
+    'ini',
+    'java',
+    'javascript',
+    'json',
+    'lua',
+    'make',
+    'markdown',
+    'markdown_inline',
+    'nix',
+    'python',
+    'query',
+    'r',
+    'regex',
+    'ruby',
+    'rust',
+    'scss',
+    'sql',
+    'toml',
+    'typescript',
+    'vim',
+    'vimdoc',
+    'xml',
+    'yaml',
+    'zig',
   }
 end, 0)
 
