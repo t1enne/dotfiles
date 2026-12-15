@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>name</key>
+	<string>Habamax</string>
+	<key>settings</key>
+	<array>
+		<dict>
+			<key>settings</key>
+			<dict>
+				<key>background</key><string>#1c1c1c</string>
+				<key>foreground</key><string>#c7c7c7</string>
+				<key>caret</key><string>#c7c7c7</string>
+				<key>selection</key><string>#1a3456</string>
+			</dict>
+		</dict>
+		<dict><key>name</key><string>Comment</string><key>scope</key><string>comment</string>
+			<key>settings</key><dict><key>foreground</key><string>#767676</string><key>fontStyle</key><string>italic</string></dict></dict>
+		<dict><key>name</key><string>String</string><key>scope</key><string>string</string>
+			<key>settings</key><dict><key>foreground</key><string>#5faf5f</string></dict></dict>
+		<dict><key>name</key><string>Constant</string><key>scope</key><string>constant, constant.numeric, constant.language, constant.character, support.constant</string>
+			<key>settings</key><dict><key>foreground</key><string>#d75f87</string></dict></dict>
+		<dict><key>name</key><string>Keyword</string><key>scope</key><string>keyword, keyword.control, keyword.operator, storage, storage.type, storage.modifier</string>
+			<key>settings</key><dict><key>foreground</key><string>#af87af</string></dict></dict>
+		<dict><key>name</key><string>Operator</string><key>scope</key><string>keyword.operator, punctuation.separator, punctuation.accessor</string>
+			<key>settings</key><dict><key>foreground</key><string>#af87af</string></dict></dict>
+		<dict><key>name</key><string>Function</string><key>scope</key><string>entity.name.function, support.function, meta.function-call</string>
+			<key>settings</key><dict><key>foreground</key><string>#87afaf</string></dict></dict>
+		<dict><key>name</key><string>Identifier</string><key>scope</key><string>variable, variable.other, entity.name</string>
+			<key>settings</key><dict><key>foreground</key><string>#c7c7c7</string></dict></dict>
+		<dict><key>name</key><string>Type</string><key>scope</key><string>entity.name.type, entity.name.class, entity.name.struct, support.type, support.class</string>
+			<key>settings</key><dict><key>foreground</key><string>#5f87af</string></dict></dict>
+		<dict><key>name</key><string>PreProc</string><key>scope</key><string>meta.preprocessor, entity.name.tag, storage.type.annotation</string>
+			<key>settings</key><dict><key>foreground</key><string>#af875f</string></dict></dict>
+		<dict><key>name</key><string>Special</string><key>scope</key><string>support, support.other, entity.other.attribute-name, variable.language</string>
+			<key>settings</key><dict><key>foreground</key><string>#5f8787</string></dict></dict>
+		<dict><key>name</key><string>Punctuation</string><key>scope</key><string>punctuation, meta.brace, punctuation.section</string>
+			<key>settings</key><dict><key>foreground</key><string>#c7c7c7</string></dict></dict>
+		<dict><key>name</key><string>Invalid</string><key>scope</key><string>invalid, invalid.illegal</string>
+			<key>settings</key><dict><key>foreground</key><string>#af5f5f</string><key>background</key><string>#1c1c1c</string></dict></dict>
+	</array>
+</dict>
+</plist>

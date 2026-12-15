@@ -1,4 +1,5 @@
 git:
-  diffRenderers:
-    - colorArg: always
-      command: delta --paging=never --line-numbers
+  paging:
+    useConfig: false
+    colorArg: always
+    pager: delta --paging=never
