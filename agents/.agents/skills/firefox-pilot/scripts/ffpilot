@@ -337,8 +337,17 @@ MODE_HELP = """ffpilot: pick a mode, there is no default.
   ffpilot start --new-window   open a new Firefox window, then attach
                                (optional URL: --new-window https://example.com)
   ffpilot start --new-window --fresh-profile
-                               throwaway profile: no existing session touched,
-                               no logins carried over, no extensions
+                               separate process on a COPY of their profile (C,
+                               the default): seed the dir with a copy first, so
+                               logins/cookies are present; the copy is a
+                               snapshot and never syncs back
+
+Firefox running without Marionette? Four paths, the user picks:
+
+  A) about:config marionette.enabled=true, marionette.port, quit + reopen
+  B) quit Firefox, relaunch once with --marionette (same cost as A)
+  C) copy their profile, then start --new-window --fresh-profile  <- default
+  D) --fresh-profile on an empty dir: throwaway, manual sign-in, no logins
 
 Ask the user which one they want before running start."""
 
@@ -352,8 +361,12 @@ the request and opens a plain window you cannot drive. Pick one, with the user:
      profile, logins, extensions. Cost: their tabs/session restart.
   B) Quit Firefox yourself and relaunch once with --marionette. Same cost as A,
      no pref change.
-  C) Do not touch their session: ffpilot start --new-window --fresh-profile
-     (profile: %s). The user logs in manually; no extensions are available.
+  C) Do not touch their session: copy their profile into the profile dir, then
+     ffpilot start --new-window --fresh-profile (profile: %s). Separate
+     process, logins/cookies present; the copy is a snapshot and never syncs
+     back. This is the recommended default.
+  D) Same command on an empty dir: throwaway, no logins, no extensions, the
+     user signs in manually.
 
 Never choose A or B for the user - a browser restart discards their tabs. Ask."""
 
@@ -380,7 +393,9 @@ def cmd_start(args):
         die("nothing speaking Marionette on %s:%d.%s\n"
             "Enable it: about:config marionette.enabled=true, marionette.port=%d, then restart.\n"
             "Existing Firefox blocks the flag, so a relaunch without quitting changes nothing.\n"
-            "No restart wanted? ffpilot start --new-window --fresh-profile"
+            "No restart wanted? ffpilot start --new-window --fresh-profile\n"
+            "That dir may need seeding first: copy their profile into it, so\n"
+            "logins and cookies are there."
             % (args.marionette_host or M_HOST, marionette,
                " Port is open but the handshake failed: a session is likely already attached."
                if port_open(args.marionette_host or M_HOST, marionette) else "",
@@ -430,7 +445,9 @@ def cmd_doctor(args):
     if handshake:
         advice = "ready"
     elif pids:
-        advice = "blocked: firefox running without marionette - ask about A/B/C (see --fresh-profile)"
+        advice = ("blocked: firefox running without marionette - ask about A/B/C/D; "
+                  "A/B restart their browser, C copies their profile then runs "
+                  "--fresh-profile, D is an empty throwaway dir")
     else:
         advice = "no firefox running: start --new-window will launch it with marionette"
     info = {"geckodriver": shutil.which("geckodriver"), "firefox": firefox_binary(),
@@ -588,8 +605,10 @@ def main():
     p.add_argument("--marionette-host", help="host running Firefox/Marionette")
     p.add_argument("--gecko-host", help="host running an existing geckodriver (skip spawn)")
     p.add_argument("--fresh-profile", action="store_true",
-                   help="with --new-window: launch on a throwaway profile (--new-instance), "
-                        "so a running Firefox is neither touched nor blocked")
+                   help="with --new-window: launch on a separate profile dir "
+                        "(--new-instance), so a running Firefox is neither touched "
+                        "nor blocked; seed that dir with a copy of their profile to "
+                        "keep logins/cookies")
     p.set_defaults(fn=cmd_start)
 
     p = sub.add_parser("stop", help="end session, kill spawned geckodriver")

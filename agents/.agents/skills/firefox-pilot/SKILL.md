@@ -25,7 +25,7 @@ There is **no default**. Never run `start` until the user chooses one:
 |---|---|---|
 | Connect | `ffpilot start --connect` | Attach to the Firefox window already open. Fails loudly if nothing speaks Marionette on 2828. |
 | New window | `ffpilot start --new-window [url]` | Ask Firefox for a new window (launching it with `--marionette` if none is running), then attach. |
-| New window, throwaway | `ffpilot start --new-window --fresh-profile [url]` | Same, on a disposable profile via `--new-instance`. The only safe choice while the user's Firefox is running without Marionette. |
+| New window, separate profile | `ffpilot start --new-window --fresh-profile [url]` | Same, on a separate profile dir via `--new-instance`. The only safe choice while the user's Firefox is running without Marionette — seed the dir with a copy of their real profile first (see *Profile copy* below). |
 
 Ask exactly once, phrased like: *"Connect to your running Firefox, or open a new window?"* Do not infer from context, do not pick for them, do not fall back from one to the other. `start` with neither flag exits 2; both flags exits 2.
 
@@ -43,17 +43,52 @@ ffpilot doctor      # exit 3 = not drivable yet
 | >0 | false | **BLOCKED** — see below |
 | any | true | drivable: `start --connect` |
 
-**The trap:** when Firefox is already running, the `--marionette` flag is **silently ignored**. A second launch just opens a normal window that no geckodriver can attach to. `start --new-window` refuses this case (exit 3) instead of pretending to work. Do not work around the refusal by hand-rolling a `firefox … --marionette` command — it cannot succeed.
+**The trap:** when Firefox is already running, the `--marionette` flag is **silently ignored**. A second launch just opens a normal window that no geckodriver can attach to. `start --new-window` refuses this case (exit 3) instead of pretending to work. Do not work around the refusal by hand-rolling a `firefox … --marionette` command **on their profile directory** — it cannot succeed. The sanctioned workaround is a *copy* of their profile in its own directory (path C below), which is exactly what `--fresh-profile` launches.
 
-Three recovery paths. A and B restart the user's browser and discard their tabs, so **the user picks, never you**:
+Four recovery paths. A and B restart the user's browser and discard their tabs, so **the user picks, never you**:
 
 | Path | What | Cost |
 |---|---|---|
 | **A** | `about:config` → `marionette.enabled=true`, `marionette.port=2828`, then fully quit + reopen Firefox | their tabs/session restart |
 | **B** | quit Firefox, relaunch once with `--marionette --marionette-port 2828` | same as A, no pref change |
-| **C** | `ffpilot start --new-window --fresh-profile` | throwaway profile: no logins, no cookies, no extensions — the user signs in manually |
+| **C** | copy their profile, then `ffpilot start --new-window --fresh-profile` | separate process, logins/cookies present; the copy is a snapshot and never syncs back |
+| **D** | `ffpilot start --new-window --fresh-profile` on an empty dir | throwaway: no logins, no cookies, no extensions — the user signs in manually |
 
-C is the only option that touches nothing of theirs; offer it as the default proposal. Profile dir: `$FFPILOT_PROFILE` (default `/tmp/ffpilot-profile`). Never type credentials into it — hand the login to the user and wait.
+**Always propose C.** A running second instance on a copy of their profile is the default, not a last resort — it is the only path that leaves their window alone *and* lands you already logged in. C touches nothing of theirs. D only when the copy is impossible or the user explicitly wants a blank slate. Profile dir: `$FFPILOT_PROFILE` (default `/tmp/ffpilot-profile`). Never type credentials into either — hand the login to the user and wait.
+
+### Profile copy — how C is built
+
+Their profile directory is **locked** while their Firefox runs, so it can never itself be a `--marionette` target: a second launch just forwards a window request to the live process and silently ignores the flag. A copy in a *different* directory gets a fresh lock and is fully drivable. `--fresh-profile` runs `--new-instance --profile $FFPILOT_PROFILE`, so seed that directory first:
+
+```bash
+PROF=~/.mozilla/firefox/marionette.default      # or: export FFPILOT_PROFILE
+SRC=$(sed -n 's/^Default=//p' ~/.mozilla/firefox/profiles.ini | head -1)
+rsync -a --exclude 'lock' --exclude '.parentlock' --exclude 'cache2/' \
+  --exclude 'startupCache/' --exclude 'shader-cache/' --exclude 'crashes/' \
+  --exclude 'minidumps/' --exclude 'datareporting/' --exclude 'saved-telemetry-pings/' \
+  "$HOME/.mozilla/firefox/$SRC/" "$PROF/"
+```
+
+Live sqlite is WAL-locked mid-write, so a plain `cp` can lose the newest cookies. Copy db + `-wal` + `-shm` to scratch, then back up from there:
+
+```bash
+mkdir -p /tmp/ffclone
+for db in cookies places permissions; do
+  cp "$HOME/.mozilla/firefox/$SRC/$db.sqlite"* /tmp/ffclone/ 2>/dev/null
+  sqlite3 "/tmp/ffclone/$db.sqlite" ".backup '$PROF/$db.sqlite'"
+done
+```
+
+The source stays read-only throughout — never write into it, never delete its `lock`.
+
+Write `$PROF/user.js` with `marionette.port`, `browser.shell.checkDefaultBrowser=false`, `datareporting.policy.dataSubmissionEnabled=false`, `toolkit.telemetry.enabled=false`. Then confirm the copy is real before driving:
+
+```bash
+sqlite3 "$PROF/cookies.sqlite" 'select count(*) from moz_cookies'
+ss -lntp | grep -E ':28(28|29)'      # pick a free port if the default is taken
+```
+
+State both caveats to the user up front: the copy is a one-time snapshot (new logins/cookies in their live profile never arrive, nothing here travels back), and extensions carrying their own credentials may ask to re-authenticate once. Re-copy only with the second instance closed.
 
 ## Prerequisites (once)
 
@@ -124,7 +159,7 @@ Marionette accepts **one client**. If the port is open but the handshake fails, 
 |---|---|
 | `start --connect` | Attach geckodriver `--connect-existing` to the running Firefox, create session, cache state |
 | `start --new-window [url]` | New Firefox window (spawning Firefox with Marionette if needed), then attach |
-| `start --new-window --fresh-profile [url]` | New window on a throwaway profile (`--new-instance --profile`), bypassing the running-instance block |
+| `start --new-window --fresh-profile [url]` | New window on a separate profile dir (`--new-instance --profile`), bypassing the running-instance block. Seed `$FFPILOT_PROFILE` with a copy of the user's profile so logins survive |
 | `stop` | Delete session, kill geckodriver, clear state |
 | `status` | Session health, current URL and title |
 | `doctor` | Prerequisite checklist, exit 3 if Marionette missing |
@@ -164,7 +199,7 @@ Routes, latency, ref cache: `references/webdriver.md`.
 | Symptom | Fix |
 |---|---|
 | `nothing listening on marionette port 2828` | Firefox not started with marionette; set prefs and restart, or rerun `start --new-window` |
-| `Firefox is already running (N process(es)) but nothing answers Marionette` | Working as intended. The flag is ignored by a live instance. Offer the user A/B/C from the preflight table; C needs no restart |
+| `Firefox is already running (N process(es)) but nothing answers Marionette` | Working as intended. The flag is ignored by a live instance. Offer the user A/B/C/D from the preflight table; C needs no restart and keeps them logged in — make it the default |
 | `error: one of the arguments --connect --new-window is required` | Working as intended — ask the user which mode, then pass it |
 | `geckodriver exited` | Check `$XDG_RUNTIME_DIR/ffpilot.json.log`; port already used |
 | `stale ref` | Page navigated or re-rendered; run `ffpilot snap` again |
